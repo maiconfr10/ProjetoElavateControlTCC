@@ -44,7 +44,7 @@ public class ChamadoService {
    if(!scope.cliente(requester))return dto;
    // O cliente vê o andamento do serviço, não a distribuição interna de técnicos.
    return new ChamadoDto(dto.id(),dto.titulo(),dto.descricao(),dto.predioId(),dto.elevadorId(),
-     dto.tipo(),dto.prioridade(),dto.status(),null,dto.criadoPor(),dto.data(),dto.concluidoEm());
+     dto.tipo(),dto.prioridade(),dto.status(),null,dto.criadoPor(),dto.data(),dto.concluidoEm(),dto.confirmadoPorClienteId(),dto.confirmadoEm());
  }
  static boolean emergency(String desc){
    String s=java.text.Normalizer.normalize(desc,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").toLowerCase(Locale.ROOT);
@@ -56,7 +56,7 @@ public class ChamadoService {
  }
  @Transactional public ChamadoDto assign(String id,String tech){
    scope.requireAdmin();Chamado t=existing(id);
-   if("Concluído".equals(t.getStatus()))throw ApiException.bad("Nao pode atribuir chamado concluido.");
+   if(Set.of("Concluído","Aguardando confirmação do cliente").contains(t.getStatus()))throw ApiException.bad("Chamado encerrado tecnicamente nao pode ser atribuido.");
    verifyTechnician(tech);t.setTecnicoId(tech);repo.save(t);audit.record("ATRIBUIR","Chamado",id);return Mapper.ticket(t);
  }
  @Transactional public ChamadoDto start(String id){
@@ -65,8 +65,25 @@ public class ChamadoService {
    if(!"Aberto".equals(t.getStatus()))throw ApiException.bad("Somente chamados abertos podem ser iniciados.");
    t.setStatus("Em andamento");repo.save(t);audit.record("INICIAR","Chamado",id);return Mapper.ticket(t);
  }
+ /** Somente a conta Cliente vinculada ao predio pode dar baixa no corretivo executado. */
+ @Transactional public ChamadoDto confirmarCliente(String id){
+   Usuario u=scope.current();
+   if(!scope.cliente(u)||u.getClienteId()==null)throw ApiException.forbidden();
+   Chamado t=existing(id);
+   Predio p=buildings.findById(t.getPredioId()).orElseThrow(()->ApiException.notFound("Predio"));
+   if(!Objects.equals(u.getClienteId(),p.getClienteId()))throw ApiException.forbidden();
+   if(!"Corretiva".equals(t.getTipo())||!"Aguardando confirmação do cliente".equals(t.getStatus()))
+     throw ApiException.conflict("Somente chamado corretivo aguardando confirmacao pode ser aprovado.");
+   LocalDateTime now=LocalDateTime.now();
+   t.setStatus("Concluído");t.setConcluidoEm(now);
+   t.setConfirmadoPorClienteId(u.getId());t.setConfirmadoEm(now);
+   repo.save(t);audit.record("CONFIRMAR_CONCLUSAO_CLIENTE","Chamado",id);
+   return visible(t,u);
+ }
  @Transactional public ChamadoDto changeStatus(String id,String status){
    scope.requireAdmin();Chamado t=existing(id);
+   if(Set.of("Concluído","Aguardando confirmação do cliente").contains(t.getStatus()))
+     throw ApiException.conflict("Chamado ja finalizado tecnicamente ou concluido; alteracao de status bloqueada.");
    if(!Set.of("Aberto","Em andamento").contains(status))throw ApiException.bad("Conclusao ocorre somente por visita regularizada.");
    t.setStatus(status);t.setConcluidoEm(null);repo.save(t);audit.record("STATUS","Chamado",id);return Mapper.ticket(t);
  }

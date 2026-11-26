@@ -12,8 +12,8 @@ server:
 spring:
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/elevatecontrol?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
-    username: ${DB_USER:elevate}
-    password: ${DB_PASSWORD:elevate_dev}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
 
   jpa:
     open-in-view: false

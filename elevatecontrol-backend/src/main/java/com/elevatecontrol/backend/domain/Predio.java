@@ -14,6 +14,11 @@ public class Predio {
     @Column(nullable=false, length=300)
     private String endereco;
 
+    @Column(name="nome_responsavel", length=160)
+    private String nomeResponsavel;
+    public String getNomeResponsavel() { return nomeResponsavel; }
+    public void setNomeResponsavel(String value) { this.nomeResponsavel=value; }
+
     public Predio() {}
     public String getId() { return id; }
     public void setId(String value) { this.id=value; }

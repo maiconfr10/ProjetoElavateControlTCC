@@ -53,7 +53,7 @@ public class ScopeService {
   }
   public void canWork(Chamado t){
     var u=current();
-    if(admin(u)||tecnico(u)&&u.getId().equals(t.getTecnicoId()))return;
+    if(tecnico(u)&&u.getId().equals(t.getTecnicoId()))return;
     throw ApiException.forbidden();
   }
   public void canSeeChecklist(Checklist v,Chamado t){

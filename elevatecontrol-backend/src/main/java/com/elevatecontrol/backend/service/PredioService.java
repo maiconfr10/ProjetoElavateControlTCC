@@ -18,7 +18,11 @@ public class PredioService {
  @Transactional(readOnly=true)public PredioDto get(String id){scope.canSeeBuilding(id);return Mapper.building(repo.findById(id).orElseThrow(()->ApiException.notFound("Predio")));}
  @Transactional public PredioDto create(CriarPredio req){
    scope.requireAdmin();clients.findById(req.clienteId()).orElseThrow(()->ApiException.notFound("Cliente"));
-   Predio p=new Predio();p.setId(Ids.next("PRD"));p.setClienteId(req.clienteId());p.setNome(req.nome().trim());p.setEndereco(req.endereco().trim());
+   Predio p=new Predio();p.setId(Ids.next("PRD"));p.setClienteId(req.clienteId());// Preserva o campo nome para relatórios e prédios existentes, sem exigir o campo na nova tela.
+   String nome = req.nome()!=null&&!req.nome().isBlank()?req.nome().trim():req.endereco().split(",")[0].trim();
+   if(nome.isBlank())nome="Prédio";
+   p.setNome(nome.substring(0,Math.min(nome.length(),160)));
+   p.setEndereco(req.endereco().trim());p.setNomeResponsavel(req.nomeResponsavel().trim());
    repo.save(p);audit.record("CRIAR","Predio",p.getId());return Mapper.building(p);
  }
 }

@@ -8,8 +8,8 @@ public final class ApiModels {
   public record RedefinirSenha(@NotBlank String token,@Size(min=12) String novaSenha) {}
   public record ClienteDto(String id,String nome,String documento,String contato,String email,String telefone) {}
   public record CriarCliente(@NotBlank String nome,@NotBlank String documento,@NotBlank String contato,@Email @NotBlank String email,@NotBlank String telefone) {}
-  public record PredioDto(String id,String clienteId,String nome,String endereco) {}
-  public record CriarPredio(@NotBlank String clienteId,@NotBlank String nome,@NotBlank String endereco) {}
+  public record PredioDto(String id,String clienteId,String nome,String endereco,String nomeResponsavel) {}
+  public record CriarPredio(@NotBlank String clienteId,String nome,@NotBlank String endereco,@NotBlank @Size(max=160) String nomeResponsavel) {}
   public record ElevadorDto(String id,String predioId,String identificacao,String marca,String modelo,String status,String pendencia) {}
   public record CriarElevador(@NotBlank String predioId,@NotBlank String identificacao,@NotBlank String marca,@NotBlank String modelo,@NotBlank String status,String pendencia) {}
   public record AtualizarElevador(String predioId,String identificacao,String marca,String modelo,String status,String pendencia) {}
@@ -20,7 +20,7 @@ public final class ApiModels {
   public record UsuarioCriado(String id,String nome,String email,String perfil,String registro,String clienteId,String senhaTemporaria) {}
   public record AlterarSenha(@NotBlank String senhaAtual,@Size(min=12) String novaSenha) {}
   public record ClienteNome(String id,String nome) {}
-  public record ChamadoDto(String id,String titulo,String descricao,String predioId,String elevadorId,String tipo,String prioridade,String status,String tecnicoId,String criadoPor,String data,String concluidoEm) {}
+  public record ChamadoDto(String id,String titulo,String descricao,String predioId,String elevadorId,String tipo,String prioridade,String status,String tecnicoId,String criadoPor,String data,String concluidoEm,String confirmadoPorClienteId,String confirmadoEm) {}
   public record CriarChamado(@NotBlank String titulo,@NotBlank String descricao,@NotBlank String predioId,@NotBlank String elevadorId,@NotBlank String tipo,@NotBlank String prioridade,String tecnicoId) {}
   public record Atribuicao(@NotBlank String tecnicoId) {}
   public record AlterarStatus(@NotBlank String status) {}
@@ -33,5 +33,5 @@ public final class ApiModels {
   public record RegistroAtendimento(String numeroRegistro,List<RegistroElevador> equipamentos,String observacoesEmpresa,String ocorrencia,String materialNecessario,AutorizacaoMaterial autorizacaoMaterial,ServicoExecutado servicoExecutado,AssinaturasMensais assinaturasMensais) {}
   public record CriarChecklist(@NotBlank String chamadoId,String tecnicoId,@NotBlank String tipo,@NotBlank String inicio,@NotBlank String fim,Boolean lubrificacao,Boolean testeSeguranca,String pecas,@NotBlank String observacoes,String responsavel,String assinatura,RegistroAtendimento registroAtendimento) {}
   public record ChecklistDto(String id,String chamadoId,String tecnicoId,String tipo,String inicio,String fim,boolean lubrificacao,boolean testeSeguranca,String pecas,String observacoes,String responsavel,String assinatura,String concluidoEm,RegistroAtendimento registroAtendimento) {}
-  public record ResumoDashboard(int chamadosAbertos,int chamadosEmAndamento,int chamadosConcluidos,long elevadoresForaDeServico,long elevadoresEmManutencao,int visitasRegistradas, List<ChamadoDto> chamadosRecentes) {}
+  public record ResumoDashboard(int chamadosAbertos,int chamadosEmAndamento,int chamadosAguardandoCliente,int chamadosConcluidos,long elevadoresForaDeServico,long elevadoresEmManutencao,int visitasRegistradas, List<ChamadoDto> chamadosRecentes) {}
 }

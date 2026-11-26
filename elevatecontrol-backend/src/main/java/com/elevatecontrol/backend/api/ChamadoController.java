@@ -14,5 +14,6 @@ public class ChamadoController {
  @PostMapping @ResponseStatus(HttpStatus.CREATED)public ChamadoDto create(@Valid @RequestBody CriarChamado req){return service.create(req);}
  @PatchMapping("/{id}/atribuicao")public ChamadoDto assign(@PathVariable String id,@Valid @RequestBody Atribuicao req){return service.assign(id,req.tecnicoId());}
  @PostMapping("/{id}/iniciar")public ChamadoDto start(@PathVariable String id){return service.start(id);}
+ @PostMapping("/{id}/confirmar")public ChamadoDto confirmar(@PathVariable String id){return service.confirmarCliente(id);}
  @PatchMapping("/{id}/status")public ChamadoDto status(@PathVariable String id,@Valid @RequestBody AlterarStatus req){return service.changeStatus(id,req.status());}
 }

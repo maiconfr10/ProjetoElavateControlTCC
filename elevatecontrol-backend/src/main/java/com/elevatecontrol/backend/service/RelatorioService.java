@@ -34,7 +34,13 @@ public class RelatorioService {
      if(chamado!=null){
        var predio=buildings.findById(chamado.getPredioId()).orElse(null);
        pdf.line("Solicitacao: "+chamado.getTitulo(),false);
-       if(predio!=null){pdf.line("Predio: "+predio.getNome(),false);pdf.line("Localizacao: "+predio.getEndereco(),false);}
+       if(predio!=null){pdf.line("Predio: "+predio.getNome(),false);pdf.line("Localizacao: "+predio.getEndereco(),false);
+         if(predio.getNomeResponsavel()!=null)pdf.line("Sindico / administrativo: "+predio.getNomeResponsavel(),false);}
+       pdf.line("Status do chamado: "+chamado.getStatus(),false);
+       if(chamado.getConfirmadoEm()!=null){
+         pdf.line("Confirmado pelo cliente em: "+chamado.getConfirmadoEm(),false);
+         pdf.line("Usuario que confirmou: "+users.findById(chamado.getConfirmadoPorClienteId()).map(Usuario::getNome).orElse("Nao identificado"),false);
+       }
      }
      pdf.line("Tipo: "+chk.tipo()+" | Tecnico: "+users.findById(Objects.toString(chk.tecnicoId(),""))
        .map(Usuario::getNome).orElse(Objects.toString(chk.tecnicoId(),"Nao identificado")),false);
@@ -70,8 +76,14 @@ public class RelatorioService {
          pdf.line("Data: "+reg.autorizacaoMaterial().data()+" | Cliente: "+reg.autorizacaoMaterial().nomeCliente(),false);
          pdf.image("Assinatura de autorizacao",reg.autorizacaoMaterial().assinaturaCliente());
        }
-       if(reg.servicoExecutado()==null){
-         pdf.space(8);pdf.line("VALIDACAO PENDENTE: servico nao aprovado pelo responsavel.",true);
+       if(chamado!=null && "Aguardando confirmação do cliente".equals(chamado.getStatus())){
+         pdf.space(8);pdf.line("AGUARDANDO ACEITE DO CLIENTE - CORRETIVA",true);
+       }
+       if(reg.servicoExecutado()==null && (chamado==null || chamado.getConfirmadoEm()==null)){
+         pdf.space(8);pdf.line("VALIDACAO PENDENTE: servico ainda nao confirmado no sistema.",true);
+       }
+       if(chamado!=null && chamado.getConfirmadoEm()!=null && reg.servicoExecutado()==null){
+         pdf.space(8);pdf.line("VALIDACAO ELETRONICA REGISTRADA PELO USUARIO CLIENTE.",true);
        }
        if(reg.servicoExecutado()!=null){
          pdf.space(8);pdf.line("VALIDACAO DO SERVICO",true);

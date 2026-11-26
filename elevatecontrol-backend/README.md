@@ -1,3 +1,5 @@
+> **Atualização v0.8:** confirmação do atendimento corretivo pelo cliente vinculado, migração Flyway V3 e campo de síndico/administrativo. Veja [ATUALIZACAO-V08.md](ATUALIZACAO-V08.md).
+
 > **Demonstração TCC / instalação do zero:** leia [README-DEMONSTRACAO.md](README-DEMONSTRACAO.md) antes de apagar ou recriar o banco.
 
 # ElevateControl — Backend Spring Boot

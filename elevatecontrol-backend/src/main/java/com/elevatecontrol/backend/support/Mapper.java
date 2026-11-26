@@ -7,9 +7,9 @@ public final class Mapper {
   private Mapper() {}
   public static UsuarioDto user(Usuario u) {return new UsuarioDto(u.getId(),u.getNome(),u.getEmail(),u.getPerfil(),u.getRegistro(),u.getClienteId(),u.getTrocaSenhaObrigatoria(),u.getConfiguracaoInicialPendente());}
   public static ClienteDto client(Cliente v) {return new ClienteDto(v.getId(),v.getNome(),v.getDocumento(),v.getContato(),v.getEmail(),v.getTelefone());}
-  public static PredioDto building(Predio v) {return new PredioDto(v.getId(),v.getClienteId(),v.getNome(),v.getEndereco());}
+  public static PredioDto building(Predio v) {return new PredioDto(v.getId(),v.getClienteId(),v.getNome(),v.getEndereco(),v.getNomeResponsavel());}
   public static ElevadorDto elevator(Elevador v) {return new ElevadorDto(v.getId(),v.getPredioId(),v.getIdentificacao(),v.getMarca(),v.getModelo(),v.getStatus(),v.getPendencia());}
-  public static ChamadoDto ticket(Chamado v) {return new ChamadoDto(v.getId(),v.getTitulo(),v.getDescricao(),v.getPredioId(),v.getElevadorId(),v.getTipo(),v.getPrioridade(),v.getStatus(),v.getTecnicoId(),v.getCriadoPor(),dt(v.getData()),dt(v.getConcluidoEm()));}
+  public static ChamadoDto ticket(Chamado v) {return new ChamadoDto(v.getId(),v.getTitulo(),v.getDescricao(),v.getPredioId(),v.getElevadorId(),v.getTipo(),v.getPrioridade(),v.getStatus(),v.getTecnicoId(),v.getCriadoPor(),dt(v.getData()),dt(v.getConcluidoEm()),v.getConfirmadoPorClienteId(),dt(v.getConfirmadoEm()));}
   public static String dt(LocalDateTime v){return v==null?null:v.toString();}
   public static ChecklistDto checklist(Checklist v,ObjectMapper mapper){
     RegistroAtendimento r=null;

@@ -6,8 +6,8 @@ services:
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-elevatecontrol}
       MYSQL_USER: ${MYSQL_USER:-elevate}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-elevate_dev}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_apenas_local}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Defina MYSQL_PASSWORD em .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD em .env}
     ports:
       - "127.0.0.1:3306:3306"
     volumes:

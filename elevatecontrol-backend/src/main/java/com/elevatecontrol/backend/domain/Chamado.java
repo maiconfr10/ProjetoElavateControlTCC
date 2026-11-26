@@ -28,6 +28,14 @@ public class Chamado {
     @Column(nullable=false)
     private java.time.LocalDateTime data;
     private java.time.LocalDateTime concluidoEm;
+    @Column(name="confirmado_por_cliente_id", length=64)
+    private String confirmadoPorClienteId;
+    @Column(name="confirmado_em")
+    private java.time.LocalDateTime confirmadoEm;
+    public String getConfirmadoPorClienteId() { return confirmadoPorClienteId; }
+    public void setConfirmadoPorClienteId(String value) { this.confirmadoPorClienteId=value; }
+    public java.time.LocalDateTime getConfirmadoEm() { return confirmadoEm; }
+    public void setConfirmadoEm(java.time.LocalDateTime value) { this.confirmadoEm=value; }
     @Version
     private long versao;
 

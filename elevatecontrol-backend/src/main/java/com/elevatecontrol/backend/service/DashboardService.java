@@ -23,6 +23,7 @@ public class DashboardService {
    int checks=(int)checklists.findAll().stream().filter(c->ticketIds.contains(c.getChamadoId())).count();
    return new ResumoDashboard((int)visible.stream().filter(t->"Aberto".equals(t.getStatus())).count(),
      (int)visible.stream().filter(t->"Em andamento".equals(t.getStatus())).count(),
+     (int)visible.stream().filter(t->"Aguardando confirmação do cliente".equals(t.getStatus())).count(),
      (int)visible.stream().filter(t->"Concluído".equals(t.getStatus())).count(),
      ev.stream().filter(e->"Fora de serviço".equals(e.getStatus())).count(),
      ev.stream().filter(e->"Em manutenção".equals(e.getStatus())).count(),checks,

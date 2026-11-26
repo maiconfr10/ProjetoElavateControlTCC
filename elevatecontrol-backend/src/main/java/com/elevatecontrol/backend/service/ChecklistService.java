@@ -45,7 +45,7 @@ public class ChecklistService {
  @Transactional public ChecklistDto register(CriarChecklist req){
    Chamado t=tickets.findById(req.chamadoId()).orElseThrow(()->ApiException.notFound("Chamado"));
    scope.canWork(t);
-   if("Concluído".equals(t.getStatus()))throw ApiException.bad("Chamado concluido nao pode receber visitas.");
+   if(Set.of("Concluído","Aguardando confirmação do cliente").contains(t.getStatus()))throw ApiException.bad("Chamado concluido tecnicamente nao pode receber novas visitas.");
    if(t.getTecnicoId()==null)throw ApiException.bad("Atribua um tecnico antes do atendimento.");
    if(req.tecnicoId()!=null&&!req.tecnicoId().equals(t.getTecnicoId()))throw ApiException.bad("Tecnico diferente do responsavel pelo chamado.");
    if(!Set.of("Mensal","Atendimento").contains(req.tipo()))throw ApiException.bad("Tipo de checklist invalido.");
@@ -55,13 +55,14 @@ public class ChecklistService {
    boolean regularizado=req.registroAtendimento().equipamentos()!=null && !req.registroAtendimento().equipamentos().isEmpty()
      && req.registroAtendimento().equipamentos().stream().allMatch(eq->eq!=null && eq.situacoes()!=null
        && eq.situacoes().size()==1 && "Atendimento regularizado".equals(eq.situacoes().get(0)));
-   if(regularizado){
+   boolean aguardaCliente=regularizado && "Corretiva".equals(t.getTipo());
+   if(regularizado&&!aguardaCliente){
      if(req.responsavel()==null||req.responsavel().isBlank())throw ApiException.bad("Responsavel deve ser informado para concluir.");
      signature(req.assinatura(),true);
    } else if(req.assinatura()!=null&&!req.assinatura().isBlank()){
      signature(req.assinatura(),false);
    }
-   RegistroAtendimento registro=validateRecord(req.registroAtendimento(),t,req,regularizado);
+   RegistroAtendimento registro=validateRecord(req.registroAtendimento(),t,req,regularizado,aguardaCliente);
    Checklist c=new Checklist();c.setId(Ids.next("CHK"));c.setChamadoId(t.getId());c.setTecnicoId(t.getTecnicoId());c.setTipo(req.tipo());
    c.setInicio(start);c.setFim(end);c.setLubrificacao(Boolean.TRUE.equals(req.lubrificacao()));c.setTesteSeguranca(Boolean.TRUE.equals(req.testeSeguranca()));
    c.setPecas(req.pecas());c.setObservacoes(req.observacoes());c.setResponsavel(req.responsavel()==null||req.responsavel().isBlank()?"Pendente de validação":req.responsavel().trim());
@@ -69,9 +70,9 @@ public class ChecklistService {
    try{c.setRegistroAtendimentoJson(mapper.writeValueAsString(registro));}catch(JsonProcessingException ex){throw ApiException.bad("Registro invalido.");}
    // Transacao unica: visita + status do chamado + 1-2 elevadores + auditoria.
    repo.save(c);
-   boolean allRegularized=regularizado;
-   t.setStatus(allRegularized?"Concluído":"Em andamento");
-   t.setConcluidoEm(allRegularized?LocalDateTime.now():null);
+   t.setStatus(aguardaCliente?"Aguardando confirmação do cliente":regularizado?"Concluído":"Em andamento");
+   t.setConcluidoEm(regularizado&&!aguardaCliente?LocalDateTime.now():null);
+   t.setConfirmadoEm(null);t.setConfirmadoPorClienteId(null);
    tickets.save(t);
    for(RegistroElevador eq:registro.equipamentos()){
      Elevador e=elevators.findById(eq.elevadorId()).orElseThrow(()->ApiException.notFound("Elevador"));
@@ -96,7 +97,7 @@ public class ChecklistService {
      if(raw.length>330000||raw.length<8||raw[0]!=(byte)0x89||raw[1]!=0x50||raw[2]!=0x4e||raw[3]!=0x47)throw ApiException.bad("Assinatura PNG invalida.");
    }catch(IllegalArgumentException ex){throw ApiException.bad("Assinatura PNG invalida.");}
  }
- private RegistroAtendimento validateRecord(RegistroAtendimento input,Chamado t,CriarChecklist req,boolean regularizado){
+ private RegistroAtendimento validateRecord(RegistroAtendimento input,Chamado t,CriarChecklist req,boolean regularizado,boolean aguardaCliente){
    if(input.equipamentos()==null||input.equipamentos().isEmpty()||input.equipamentos().size()>2)throw ApiException.bad("A visita exige de 1 a 2 elevadores.");
    if(!t.getElevadorId().equals(input.equipamentos().get(0).elevadorId()))throw ApiException.bad("Primeiro elevador deve ser o do chamado.");
    Set<String> unique=new HashSet<>();boolean monthly=false;
@@ -111,14 +112,15 @@ public class ChecklistService {
      if(eq.tiposVisita().contains("Mensal")){monthly=true;MonthlyRules.validate(eq.checklistMensal());}
      else if(eq.checklistMensal()!=null)throw ApiException.bad("Checklist mensal so pode aparecer em visita mensal.");
    }
-   if(regularizado){
+   if(regularizado&&!aguardaCliente){
      if(input.servicoExecutado()==null)throw ApiException.bad("Validação do serviço obrigatória para concluir.");
      signature(input.servicoExecutado().assinaturaCliente(),true);
      if(input.servicoExecutado().nomeCliente()==null||input.servicoExecutado().nomeCliente().isBlank())throw ApiException.bad("Identifique quem validou o serviço.");
      if(!Objects.equals(req.assinatura(),input.servicoExecutado().assinaturaCliente()))throw ApiException.bad("Assinatura principal inconsistente.");
    }else if(input.servicoExecutado()!=null){
-     // Uma visita pendente não pode declarar serviço aprovado sem assinatura real.
-     signature(input.servicoExecutado().assinaturaCliente(),true);
+     // Para o corretivo aguardando confirmacao, assinatura não conclui o chamado.
+     // Quando houver uma assinatura opcional, ela deve ser válida e consistente.
+     signature(input.servicoExecutado().assinaturaCliente(),!aguardaCliente);
      if(!Objects.equals(req.assinatura(),input.servicoExecutado().assinaturaCliente()))throw ApiException.bad("Assinatura principal inconsistente.");
    }
    if(input.autorizacaoMaterial()!=null){
