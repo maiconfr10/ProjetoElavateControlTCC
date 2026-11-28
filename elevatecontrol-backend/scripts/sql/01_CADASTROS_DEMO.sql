@@ -1,6 +1,7 @@
--- ELEVATECONTROL v0.7 | DADOS EXCLUSIVAMENTE FICTICIOS | NAO EXECUTE EM PRODUCAO
--- Compatibilidade: MySQL 8.x e schema Flyway V1 + V2
--- Executar DEPOIS que Spring Boot iniciar e criar o admin inicial.
+-- ELEVATECONTROL v0.8 | DADOS EXCLUSIVAMENTE FICTICIOS | NAO EXECUTE EM PRODUCAO
+-- Compatibilidade: MySQL 8.x e schema Flyway V1 + V2 + V3
+-- Executar DEPOIS que Spring Boot aplicar V1, V2 e V3 e criar o admin inicial.
+-- V3: nome_responsavel identifica o sindico ou responsavel administrativo.
 -- Contas de demonstracao usam senha CONHECIDA: Demo@2026Local!
 -- O hash abaixo e BCrypt, nao texto puro. Exclusivamente ambiente local.
 USE elevatecontrol;
@@ -22,13 +23,13 @@ INSERT INTO usuarios (id, nome, email, senha_hash, perfil, registro, cliente_id,
   ('USR-07', 'Daniela Costa', 'daniela.demo@example.com', '$2y$12$9ZJag2FDrzlj8erCv1a/mO3XWlHEwhah5X9btEOAudbopZOHsXGz.', 'cliente', NULL, 'CLI-03', TRUE, FALSE, FALSE),
   ('USR-08', 'Carla Souza', 'carla.demo@example.com', '$2y$12$9ZJag2FDrzlj8erCv1a/mO3XWlHEwhah5X9btEOAudbopZOHsXGz.', 'cliente', NULL, 'CLI-04', TRUE, FALSE, FALSE);
 
-INSERT INTO predios (id, cliente_id, nome, endereco) VALUES
-  ('PRD-01', 'CLI-01', 'Residencial Aurora', 'Rio de Janeiro - RJ'),
-  ('PRD-04', 'CLI-01', 'Bloco Aurora II', 'Rio de Janeiro - RJ'),
-  ('PRD-02', 'CLI-02', 'Torre Horizonte', 'Rio de Janeiro - RJ'),
-  ('PRD-05', 'CLI-02', 'Edifício Jardim Sul', 'Rio de Janeiro - RJ'),
-  ('PRD-03', 'CLI-03', 'Edifício Atlântico', 'Rio de Janeiro - RJ'),
-  ('PRD-06', 'CLI-04', 'Residencial Jardim Norte', 'Rio de Janeiro - RJ');
+INSERT INTO predios (id, cliente_id, nome, endereco, nome_responsavel) VALUES
+  ('PRD-01', 'CLI-01', 'Residencial Aurora', 'Rio de Janeiro - RJ', 'Mariana Lopes'),
+  ('PRD-04', 'CLI-01', 'Bloco Aurora II', 'Rio de Janeiro - RJ', 'Mariana Lopes'),
+  ('PRD-02', 'CLI-02', 'Torre Horizonte', 'Rio de Janeiro - RJ', 'Pedro Silva'),
+  ('PRD-05', 'CLI-02', 'Edifício Jardim Sul', 'Rio de Janeiro - RJ', 'Pedro Silva'),
+  ('PRD-03', 'CLI-03', 'Edifício Atlântico', 'Rio de Janeiro - RJ', 'Daniela Costa'),
+  ('PRD-06', 'CLI-04', 'Residencial Jardim Norte', 'Rio de Janeiro - RJ', 'Carla Souza');
 
 INSERT INTO elevadores (id, predio_id, identificacao, marca, modelo, status, pendencia) VALUES
   ('ELV-01', 'PRD-01', 'Social 01', 'Atlas', 'LX-400', 'Em manutenção', 'Troca de óleo pendente; aguarda material adequado.'),
