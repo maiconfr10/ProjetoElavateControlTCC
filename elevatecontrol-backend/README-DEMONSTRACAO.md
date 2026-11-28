@@ -1,10 +1,17 @@
+> **Atualização v0.8:** opcionalmente configure `DEMO_AUTO_SEED=true` no
+> Environment do Spring Tools para carregar os scripts 01, 02 e 03
+> automaticamente quando o banco estiver vazio. Se ativar, **não execute os
+> scripts manualmente**. Leia o README principal e `CARGA_AUTOMATICA_V08.md`.
+
+> **Documento histórico de demonstração da v0.7.** Para instalação da **v0.8**, siga primeiro [README.md](README.md). A v0.8 possui também a migração Flyway `V3__aceite_cliente_e_responsavel_predio.sql`. Os scripts demonstrativos deste documento não foram retestados com MySQL nesta revisão. Não os execute em banco com dados importantes.
+
 # ElevateControl v0.7 — Instalação limpa e dados para apresentação (TCC)
 
 > **Atenção:** o script `00_RECRIAR_BANCO_APAGA_TUDO.sql` faz `DROP DATABASE elevatecontrol` e destrói os dados existentes. Use apenas no ambiente local fictício, com backup se precisar. Não execute estes scripts em produção.
 
 ## O que já existe no backend
 
-- O **Flyway** cria as tabelas automaticamente (`V1__schema.sql` e `V2__primeiro_acesso.sql`). **Não execute V1/V2 manualmente no Workbench.**
+- O **Flyway** cria e atualiza as tabelas automaticamente (`V1__schema.sql`, `V2__primeiro_acesso.sql` e `V3__aceite_cliente_e_responsavel_predio.sql`). **Não execute V1/V2 manualmente no Workbench.**
 - Quando a aplicação sobe com um banco novo e as variáveis `BOOTSTRAP_ADMIN_*`, o Spring Boot cria **um administrador provisório**, com senha BCrypt, `troca_senha_obrigatoria=true` e `configuracao_inicial_pendente=true`.
 - O proprietário faz login e conclui a configuração inicial no React: **nome, e-mail e nova senha**. No próximo restart, o Spring **não recria nem altera** o administrador.
 - Os cadastros e registros demonstrativos são SQL **opcional, manual e separado das migrações**, para não popular um ambiente de produção por acidente.
@@ -30,7 +37,7 @@
    - `04_CONFERIR_DADOS.sql` (só consulta)
 8. Atualize o React com `Ctrl+F5`. Teste os três perfis e baixe os PDFs dos registros.
 
-**Importante:** não ative o seeder Java legado (`DemoSeeder`); ele foi retirado desta versão para garantir que **somente** o Spring Bootstrap crie a conta administradora e que os dados demonstrativos sejam controlados pelos scripts SQL.
+**Importante:** existe a classe `DemoSeeder` com perfil Spring `demo` no código fornecido. **Não ative esse perfil** ao utilizar os scripts SQL de demonstração manual; misturar os dois mecanismos pode gerar dados duplicados.
 
 ## Volumes de demonstração esperados
 

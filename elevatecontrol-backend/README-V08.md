@@ -1,5 +1,9 @@
-# ElevateControl Backend v0.8
+# ElevateControl Backend — v0.8
 
-Veja [ATUALIZACAO-V08.md](ATUALIZACAO-V08.md) para os endpoints, migracao V3 e testes recomendados.
+A documentação atualizada de instalação, banco, autenticação, endpoints e testes está em [README.md](README.md).
 
-A porta padrao e 8090. Configure no Spring Tools/Environment `DB_USER`, `DB_PASSWORD` e `DB_URL` para seu banco local.
+A lista de mudanças de v0.8 está em [ATUALIZACAO-V08.md](ATUALIZACAO-V08.md).
+
+
+Para a carga automática opcional do banco de demonstração (`DEMO_AUTO_SEED=true`),
+consulte [CARGA_AUTOMATICA_V08.md](CARGA_AUTOMATICA_V08.md).

@@ -18,5 +18,19 @@
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
   </dependencies>
-  <build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins></build>
+  <build>
+    <resources>
+      <resource><directory>src/main/resources</directory></resource>
+      <resource>
+        <directory>scripts/sql</directory>
+        <targetPath>demo-sql</targetPath>
+        <includes>
+          <include>01_CADASTROS_DEMO.sql</include>
+          <include>02_CHAMADOS_DEMO.sql</include>
+          <include>03_VISITAS_RELATORIOS_DEMO.sql</include>
+        </includes>
+      </resource>
+    </resources>
+    <plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins>
+  </build>
 </project>

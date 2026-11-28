@@ -12,7 +12,7 @@ server:
 spring:
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/elevatecontrol?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
-    username: ${DB_USER}
+    username: ${DB_USER:root}
     password: ${DB_PASSWORD}
 
   jpa:
@@ -51,10 +51,13 @@ management:
       enabled: false
 
 app:
+  demo:
+    # Carga ficticia automatica; DESATIVADA por padrao. Somente MySQL local de testes.
+    auto-seed: ${DEMO_AUTO_SEED:false}
   frontend-origins: ${FRONTEND_ORIGINS:http://localhost:5173}
   frontend-reset-url: ${FRONTEND_RESET_URL:http://localhost:5173/reset-password}
 
   bootstrap:
-    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    email: ${BOOTSTRAP_ADMIN_EMAIL:admin@exemplo.com}
     password: ${BOOTSTRAP_ADMIN_PASSWORD:}
-    name: ${BOOTSTRAP_ADMIN_NAME:Administrador}
+    name: ${BOOTSTRAP_ADMIN_NAME:Administrador Inicial}

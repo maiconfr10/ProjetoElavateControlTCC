@@ -5,3 +5,10 @@
 .env
 *.log
 .DS_Store
+
+# Arquivos locais que podem conter segredos
+/config/*.properties
+/config/*.yml
+/config/*.yaml
+.env.local
+.env.*.local

@@ -3,6 +3,7 @@ package com.elevatecontrol.backend.security;
 import com.elevatecontrol.backend.domain.Usuario;
 import com.elevatecontrol.backend.repository.UsuarioRepository;
 import com.elevatecontrol.backend.support.Ids;
+import com.elevatecontrol.backend.support.StartupRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +25,7 @@ public class BootstrapAdmin {
             @Value("${app.bootstrap.email:}") String email,
             @Value("${app.bootstrap.password:}") String password,
             @Value("${app.bootstrap.name:Administrador Inicial}") String name) {
-        return args -> {
+        return new StartupRunner(0, args -> {
             // Executado na inicializacao, apos as migracoes Flyway/JPA.
             // Nao recria nem sobrescreve o administrador em reinicializacoes.
             if (!users.findByPerfil("admin").isEmpty()) {
@@ -58,6 +59,6 @@ public class BootstrapAdmin {
             users.save(admin);
             log.info("Conta administrativa inicial criada. Configuracao de primeiro acesso obrigatoria.");
             // Nunca registrar a senha nem o hash.
-        };
+        });
     }
 }

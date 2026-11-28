@@ -1,5 +1,5 @@
--- ELEVATECONTROL v0.7 | DADOS EXCLUSIVAMENTE FICTICIOS | NAO EXECUTE EM PRODUCAO
--- Compatibilidade: MySQL 8.x e schema Flyway V1 + V2
+-- ELEVATECONTROL v0.8 | DADOS EXCLUSIVAMENTE FICTICIOS | NAO EXECUTE EM PRODUCAO
+-- Compatibilidade: MySQL 8.x e schema Flyway V1 + V2 + V3
 -- Exemplos de visitas: duas pendentes, uma conclusao com assinatura
 -- EXPLICITAMENTE FICTICIA, um checklist mensal 2026 com 29 itens NA.
 -- NA = nao aplicavel / nao verificado na simulacao; nenhuma vistoria real.

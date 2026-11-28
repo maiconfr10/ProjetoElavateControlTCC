@@ -23,3 +23,12 @@ Configure `DB_USER` (no PC do curso: `root`), `DB_PASSWORD` (senha local do MySQ
 
 ## Observação
 A confirmação nessa versão é uma ação autenticada no aplicativo com registro de usuário e horário, **não uma assinatura digital qualificada**. Para produção, recomenda-se armazenar mais evidências, política de contestação e testes de integração com MySQL.
+
+
+## Funcionalidade opcional: carga automática de dados de demonstração
+
+Para um novo MySQL **local**, sem dados operacionais, é possível configurar
+`DEMO_AUTO_SEED=true` no Environment do Spring Tools. O Spring executa Flyway
+V1/V2/V3, cadastra o administrador e carrega os SQLs 01, 02 e 03 em transação
+única, sem duplicar registros nas próximas inicializações. A opção fica desligada
+por padrão; veja `CARGA_AUTOMATICA_V08.md`.
