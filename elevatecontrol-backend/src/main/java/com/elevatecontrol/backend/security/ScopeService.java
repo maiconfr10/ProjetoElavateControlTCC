@@ -9,19 +9,27 @@ import org.springframework.stereotype.Service;
 @Service
 public class ScopeService {
   private final UsuarioRepository users;
+  private final ClienteRepository clients;
   private final PredioRepository buildings;
   private final ChamadoRepository tickets;
   private final ChecklistRepository checklists;
-  public ScopeService(UsuarioRepository u,PredioRepository b,ChamadoRepository t,ChecklistRepository c){users=u;buildings=b;tickets=t;checklists=c;}
+  public ScopeService(UsuarioRepository u,PredioRepository b,ChamadoRepository t,ChecklistRepository c,ClienteRepository cl){users=u;buildings=b;tickets=t;checklists=c;clients=cl;}
   public Usuario current(){
     var auth=SecurityContextHolder.getContext().getAuthentication();
     if(auth==null||!auth.isAuthenticated()||"anonymousUser".equals(auth.getPrincipal()))throw ApiException.forbidden();
-    return users.findByEmailIgnoreCase(auth.getName()).filter(Usuario::getAtivo).orElseThrow(ApiException::forbidden);
+    Usuario u=users.findByEmailIgnoreCase(auth.getName()).filter(Usuario::getAtivo).orElseThrow(ApiException::forbidden);
+    if(cliente(u) && (u.getClienteId()==null || clients.findById(u.getClienteId()).filter(Cliente::getAtivo).isEmpty()))
+      throw ApiException.forbidden();
+    return u;
   }
   public boolean admin(Usuario u){return "admin".equals(u.getPerfil());}
   public boolean tecnico(Usuario u){return "tecnico".equals(u.getPerfil());}
   public boolean cliente(Usuario u){return "cliente".equals(u.getPerfil());}
   public void requireAdmin(){if(!admin(current()))throw ApiException.forbidden();}
+  public void requireActiveClient(String clienteId){
+    if(clients.findById(clienteId).filter(Cliente::getAtivo).isEmpty())
+      throw ApiException.bad("Cliente inativo ou inexistente.");
+  }
   public Set<String> buildingIds(Usuario u){
     if(admin(u)) return buildings.findAll().stream().map(Predio::getId).collect(Collectors.toSet());
     if(cliente(u))return u.getClienteId()==null?Set.of():buildings.findByClienteId(u.getClienteId()).stream().map(Predio::getId).collect(Collectors.toSet());

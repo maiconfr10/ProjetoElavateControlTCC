@@ -1,5 +1,5 @@
--- ELEVATECONTROL v0.8 | DADOS EXCLUSIVAMENTE FICTICIOS | NAO EXECUTE EM PRODUCAO
--- Compatibilidade: MySQL 8.x e schema Flyway V1 + V2 + V3
+-- ELEVATECONTROL v0.9 | DADOS EXCLUSIVAMENTE FICTICIOS | NAO EXECUTE EM PRODUCAO
+-- Compatibilidade: MySQL 8.x e schema Flyway V1 + V2 + V3 + V4
 -- Requer 01_CADASTROS_DEMO.sql e o administrador criado pelo Spring Boot.
 -- V3: preenchimento de confirmado_por_cliente_id e confirmado_em.
 -- CH-1008 simula um corretivo ja confirmado pela usuaria cliente USR-07 (CLI-03).

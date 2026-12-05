@@ -85,7 +85,7 @@ export default function Login() {
     </section>
 
     <main className="login-main">
-      <div className="login-main-top"><span className="login-edition">ELEVATECONTROL / PORTAL</span><span className="login-version">Versão acadêmica · 0.7</span></div>
+      <div className="login-main-top"><span className="login-edition">ELEVATECONTROL / PORTAL</span><span className="login-version">Versão acadêmica · 0.9</span></div>
       <div className="login-content">
         <div className="login-mobile-brand"><div className="login-brand-icon"><DoorOpen size={22}/></div><strong>Elevate<span>Control</span></strong></div>
         <div className="login-form-heading">

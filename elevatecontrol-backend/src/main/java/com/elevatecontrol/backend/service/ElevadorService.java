@@ -22,7 +22,8 @@ public class ElevadorService {
  }
  @Transactional(readOnly=true)public List<ElevadorDto> byBuilding(String id){scope.canSeeBuilding(id);return repo.findByPredioId(id).stream().map(Mapper::elevator).toList();}
  @Transactional public ElevadorDto create(CriarElevador req){
-   scope.requireAdmin();buildings.findById(req.predioId()).orElseThrow(()->ApiException.notFound("Predio"));
+   scope.requireAdmin();Predio building=buildings.findById(req.predioId()).orElseThrow(()->ApiException.notFound("Predio"));
+   scope.requireActiveClient(building.getClienteId());
    if(!ESTADOS.contains(req.status()))throw ApiException.bad("Status de elevador invalido.");
    Elevador e=new Elevador();e.setId(Ids.next("ELV"));e.setPredioId(req.predioId());e.setIdentificacao(req.identificacao());
    e.setMarca(req.marca());e.setModelo(req.modelo());e.setStatus(req.status());e.setPendencia(req.pendencia());

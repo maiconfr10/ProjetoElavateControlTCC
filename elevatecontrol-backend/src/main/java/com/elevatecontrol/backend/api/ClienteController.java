@@ -13,4 +13,9 @@ public class ClienteController {
  @GetMapping("/nomes-visiveis") public List<ClienteNome> nomesVisiveis(){return service.nomesVisiveis();}
  @GetMapping("/{id}")public ClienteDto get(@PathVariable String id){return service.get(id);}
  @PostMapping @ResponseStatus(HttpStatus.CREATED) public ClienteDto create(@Valid @RequestBody CriarCliente req){return service.create(req);}
+ @PostMapping("/completo") @ResponseStatus(HttpStatus.CREATED)
+ public ClienteCompletoDto createComplete(@Valid @RequestBody CriarClienteCompleto req){return service.createComplete(req);}
+ @PutMapping("/{id}") public ClienteDto update(@PathVariable String id,@Valid @RequestBody CriarCliente req){return service.update(id,req);}
+ @DeleteMapping("/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deactivate(@PathVariable String id){service.deactivate(id);}
+ @PatchMapping("/{id}/reativar") public ClienteDto reactivate(@PathVariable String id){return service.reactivate(id);}
 }

@@ -4,13 +4,16 @@ import {AUTH_MODE} from '../services/auth';
 import {useAuth} from './AuthContext';
 import {nextId} from '../utils/format';
 import {buildingsApi,checklistsApi,clientsApi,elevatorsApi,ticketsApi,usersApi} from '../services/domainApi';
-import type {AccessScope,Collection,CollectionItem,Database,NewChecklist,NewRecord,NewTicket,Ticket,Checklist,User} from '../types';
+import type {AccessScope,Collection,CollectionItem,CompleteClientInput,Database,NewChecklist,NewRecord,NewTicket,Ticket,Checklist,User} from '../types';
 const EMPTY:Database={users:[],clients:[],buildings:[],elevators:[],tickets:[],checklists:[]};
 interface AppContextValue {
   db:Database; user:User; access:AccessScope; toast:string; loading:boolean; loadError:string;
   notify:(message:string)=>void; reload:()=>Promise<void>;
   add:<K extends Collection>(collection:K,prefix:string,payload:NewRecord<K>)=>Promise<CollectionItem<K>>;
   update:<K extends Collection>(collection:K,id:string,patch:Partial<CollectionItem<K>>)=>Promise<void>;
+  addClientCompleto:(payload:CompleteClientInput)=>Promise<void>;
+  setClienteAtivo:(id:string,ativo:boolean)=>Promise<void>;
+  setUsuarioAtivo:(id:string,ativo:boolean)=>Promise<void>;
   addTicket:(payload:NewTicket)=>Promise<Ticket>;
   saveChecklist:(payload:NewChecklist)=>Promise<Checklist>;
   confirmarChamado:(id:string)=>Promise<void>;
@@ -35,7 +38,7 @@ export function AppProvider({children}:{children:ReactNode}){
       // Servidor já filtra prédios, elevadores, chamados e relatórios pelo perfil.
       // /clientes e /usuarios são rotas exclusivas de administradores.
       const [clients,buildings,elevators,tickets,checklists,users]=await Promise.all([
-        user.perfil==='admin'?clientsApi.list():clientsApi.visibleNames().then(names=>names.map(n=>({...n,documento:'',contato:'',email:'',telefone:''}))),
+        user.perfil==='admin'?clientsApi.list():clientsApi.visibleNames().then(names=>names.map(n=>({...n,documento:'',contato:'',email:'',telefone:'',ativo:true}))),
         buildingsApi.list(),elevatorsApi.list(),ticketsApi.list(),checklistsApi.list(),
         user.perfil==='admin'?usersApi.list():Promise.resolve([user])
       ]);
@@ -64,6 +67,22 @@ export function AppProvider({children}:{children:ReactNode}){
       setDb(prev=>({...prev,[collection]:prev[collection].map(v=>v.id===id?{...v,...patch}:v)}));return;
     }
     if(collection==='elevators')await elevatorsApi.update(id,patch as Partial<Database['elevators'][number]>);
+    else if(collection==='clients'){
+      const current=db.clients.find(c=>c.id===id);if(!current)throw new Error('Cliente não encontrado.');
+      const v={...current,...patch} as Database['clients'][number];
+      await clientsApi.update(id,{nome:v.nome,documento:v.documento,contato:v.contato,email:v.email,telefone:v.telefone});
+    }
+    else if(collection==='buildings'){
+      const current=db.buildings.find(b=>b.id===id);if(!current)throw new Error('Prédio não encontrado.');
+      const v={...current,...patch} as Database['buildings'][number];
+      await buildingsApi.update(id,{nome:v.nome,endereco:v.endereco,nomeResponsavel:v.nomeResponsavel||''});
+    }
+    else if(collection==='users'){
+      const current=db.users.find(u=>u.id===id);if(!current)throw new Error('Usuário não encontrado.');
+      const v={...current,...patch} as User;
+      await usersApi.update(id,{nome:v.nome,email:v.email,perfil:v.perfil,
+        registro:v.perfil==='tecnico'?v.registro:null,clienteId:v.perfil==='cliente'?v.clienteId:null});
+    }
     else if(collection==='tickets'){
       const change=patch as Partial<Ticket>;
       if(typeof change.tecnicoId==='string'&&change.tecnicoId)await ticketsApi.assign(id,change.tecnicoId);
@@ -71,6 +90,28 @@ export function AppProvider({children}:{children:ReactNode}){
       else throw new Error('Essa alteração de chamado não é permitida pela API.');
     }else throw new Error(`Edição de ${collection} não disponível nesta API.`);
     await reload();notify('Alteração salva com sucesso!');
+  };
+  const addClientCompleto=async(payload:CompleteClientInput):Promise<void>=>{
+    if(AUTH_MODE==='demo'){
+      const cid=nextId('CLI'),pid=nextId('PRD');
+      setDb(prev=>({...prev,
+        clients:[{id:cid,...payload.cliente,ativo:true},...prev.clients],
+        buildings:[{id:pid,clienteId:cid,...payload.predio},...prev.buildings],
+        elevators:[...payload.elevadores.map(e=>({...e,id:nextId('ELV'),predioId:pid,
+          status:'Operacional' as const,pendencia:''})),...prev.elevators]
+      }));notify('Cliente, prédio e elevadores cadastrados na demonstração.');return;
+    }
+    await clientsApi.createComplete(payload);await reload();notify('Cliente e elevadores cadastrados com sucesso!');
+  };
+  const setClienteAtivo=async(id:string,ativo:boolean):Promise<void>=>{
+    if(AUTH_MODE==='demo')setDb(prev=>({...prev,clients:prev.clients.map(c=>c.id===id?{...c,ativo}:c)}));
+    else {if(ativo)await clientsApi.reactivate(id);else await clientsApi.deactivate(id);await reload();}
+    notify(ativo?'Cliente reativado.':'Cliente desativado. Histórico preservado.');
+  };
+  const setUsuarioAtivo=async(id:string,ativo:boolean):Promise<void>=>{
+    if(AUTH_MODE==='demo')setDb(prev=>({...prev,users:prev.users.map(u=>u.id===id?{...u,ativo}:u)}));
+    else {await usersApi.activity(id,ativo);await reload();}
+    notify(ativo?'Acesso reativado.':'Acesso desativado. Histórico preservado.');
   };
   const addTicket=async(payload:NewTicket):Promise<Ticket>=>{
     if(AUTH_MODE==='demo'){
@@ -125,7 +166,7 @@ export function AppProvider({children}:{children:ReactNode}){
     const elevators=db.elevators.filter(e=>buildings.some(b=>b.id===e.predioId));
     return {tickets,buildings,elevators,history,myBuildingIds:myBuildings,visitedBuildingIds:[...visited]};
   },[db,user]);
-  const value=useMemo<AppContextValue>(()=>({db,user,access,toast,loading,loadError,notify,reload,add,update,addTicket,saveChecklist,confirmarChamado,resetDemo}),[db,user,access,toast,loading,loadError]);
+  const value=useMemo<AppContextValue>(()=>({db,user,access,toast,loading,loadError,notify,reload,add,update,addClientCompleto,setClienteAtivo,setUsuarioAtivo,addTicket,saveChecklist,confirmarChamado,resetDemo}),[db,user,access,toast,loading,loadError]);
   if(loading&&!ready)return <div className="auth-loading" role="status"><div className="auth-loading-mark">E</div><span>Carregando dados do ElevateControl...</span></div>;
   if(loadError&&!ready)return <div className="auth-loading" role="alert"><strong>Falha ao consultar o backend</strong><p>{loadError}</p><button className="login-submit" onClick={()=>void reload()}>Tentar novamente</button></div>;
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

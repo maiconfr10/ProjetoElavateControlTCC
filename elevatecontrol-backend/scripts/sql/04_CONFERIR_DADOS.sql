@@ -25,3 +25,12 @@ SELECT ch.id, ch.tipo, ch.chamado_id, ch.responsavel,
        CASE WHEN ch.assinatura IS NULL OR ch.assinatura = ''
          THEN 'Sem assinatura de aprovacao' ELSE 'Assinatura DEMO ilustrativa' END AS validacao
 FROM checklists ch ORDER BY ch.concluido_em DESC;
+
+-- Conferencia v0.9: dados de clientes e status dos acessos (sem expor senhas).
+SELECT c.id,c.nome,c.ativo,COUNT(DISTINCT p.id) AS predios,
+       COUNT(DISTINCT e.id) AS elevadores
+FROM clientes c LEFT JOIN predios p ON p.cliente_id=c.id
+LEFT JOIN elevadores e ON e.predio_id=p.id
+GROUP BY c.id,c.nome,c.ativo ORDER BY c.id;
+SELECT u.id,u.nome,u.perfil,u.cliente_id,u.ativo AS acesso_ativo
+FROM usuarios u ORDER BY u.perfil,u.id;

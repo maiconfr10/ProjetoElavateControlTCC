@@ -14,3 +14,6 @@ execute os arquivos SQL na ordem `01`, `02`, `03` e use `04` para conferir.
 executado pela carga automática. Não use com dados importantes.
 
 Veja `../../CARGA_AUTOMATICA_V08.md` e `../../README-DEMONSTRACAO.md`.
+
+
+**v0.9:** Flyway V4 adiciona `clientes.ativo` (DEFAULT TRUE). Os scripts 01 e 04 foram atualizados; 02 e 03 continuam válidos. O script 00 é destrutivo e não participa da carga automática.

@@ -12,4 +12,6 @@ public class UsuarioController {
  @GetMapping public List<UsuarioDto> list(){return service.list();}
  @GetMapping("/{id}")public UsuarioDto get(@PathVariable String id){return service.get(id);}
  @PostMapping @ResponseStatus(HttpStatus.CREATED)public UsuarioCriado create(@Valid @RequestBody CriarUsuario req){return service.create(req);}
+ @PutMapping("/{id}")public UsuarioDto update(@PathVariable String id,@Valid @RequestBody AtualizarUsuario req){return service.update(id,req);}
+ @PatchMapping("/{id}/atividade")public UsuarioDto activity(@PathVariable String id,@RequestBody AlterarAtividade req){return service.setActivity(id,req.ativo());}
 }

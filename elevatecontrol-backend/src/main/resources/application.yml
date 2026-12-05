@@ -53,7 +53,7 @@ management:
 app:
   demo:
     # Carga ficticia automatica; DESATIVADA por padrao. Somente MySQL local de testes.
-    auto-seed: ${DEMO_AUTO_SEED:false}
+    auto-seed: ${DEMO_AUTO_SEED:true}
   frontend-origins: ${FRONTEND_ORIGINS:http://localhost:5173}
   frontend-reset-url: ${FRONTEND_RESET_URL:http://localhost:5173/reset-password}
 

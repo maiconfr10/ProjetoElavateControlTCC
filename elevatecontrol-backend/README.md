@@ -216,3 +216,11 @@ os dados de demonstração são inseridos.
 A estrutura foi inspecionada (fontes, DTOs, controladores, segurança, migrações e testes Java). **Não foi possível executar os testes Maven nem uma integração MySQL neste ambiente**, porque o Maven e as dependências Java não estão disponíveis. Consulte [RELATORIO_DE_REVISAO_V08.md](../RELATORIO_DE_REVISAO_V08.md) para limitações e verificações executadas.
 
 Consulte também o [guia do frontend](../elevatecontrol-frontend/README.md), [ATUALIZACAO-V08.md](ATUALIZACAO-V08.md) e [README-DEMONSTRACAO.md](README-DEMONSTRACAO.md) (histórico de demonstração v0.7).
+
+
+**v0.9:** Flyway V4 adiciona `clientes.ativo` (DEFAULT TRUE). Os scripts 01 e 04 foram atualizados; 02 e 03 continuam válidos. O script 00 é destrutivo e não participa da carga automática.
+
+
+## Atualização v0.9 — Cadastro completo e gestão de acessos
+
+O frontend e o backend agora permitem cadastrar cliente + prédio + elevadores em uma operação, editar cadastros de edifícios e equipamentos, desativar clientes sem perder o histórico e atualizar/desativar/reativar acessos de usuários. O Flyway V4 acrescenta `clientes.ativo`, com valor padrão TRUE. Ver o arquivo `../TESTES_E_MIGRACAO_V09.md`.

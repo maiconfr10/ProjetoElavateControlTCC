@@ -1,5 +1,6 @@
 package com.elevatecontrol.backend.security;
 import com.elevatecontrol.backend.repository.UsuarioRepository;
+import com.elevatecontrol.backend.repository.ClienteRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
 import org.springframework.http.HttpMethod;
@@ -19,10 +20,13 @@ import java.util.*;
 @EnableMethodSecurity
 public class SecurityConfig {
   @Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder(12);}
-  @Bean UserDetailsService userDetailsService(UsuarioRepository users){return email->{
+  @Bean UserDetailsService userDetailsService(UsuarioRepository users,ClienteRepository clients){return email->{
     var user=users.findByEmailIgnoreCase(email).orElseThrow(()->new UsernameNotFoundException("Usuario nao encontrado"));
     return User.withUsername(user.getEmail()).password(user.getSenhaHash())
-      .roles(user.getPerfil().toUpperCase(Locale.ROOT)).disabled(!user.getAtivo()).build();
+      .roles(user.getPerfil().toUpperCase(Locale.ROOT))
+      .disabled(!user.getAtivo() || ("cliente".equals(user.getPerfil()) &&
+          (user.getClienteId()==null || clients.findById(user.getClienteId()).filter(c->c.getAtivo()).isEmpty())))
+      .build();
   };}
   @Bean AuthenticationManager authenticationManager(UserDetailsService uds,PasswordEncoder encoder){
     DaoAuthenticationProvider provider=new DaoAuthenticationProvider(uds);

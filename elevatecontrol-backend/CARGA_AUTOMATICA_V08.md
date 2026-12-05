@@ -81,3 +81,6 @@ Por padrão a função já fica desligada.
 - Mudar `BOOTSTRAP_ADMIN_PASSWORD` após o administrador existir **não** altera sua senha no MySQL.
 - Se a carga falhar, o backend registra o erro e reverte a transação dos três scripts.
 - Os arquivos SQL são incorporados pelo Maven no classpath para uso via STS ou JAR.
+
+
+**v0.9:** Flyway V4 adiciona `clientes.ativo` (DEFAULT TRUE). Os scripts 01 e 04 foram atualizados; 02 e 03 continuam válidos. O script 00 é destrutivo e não participa da carga automática.

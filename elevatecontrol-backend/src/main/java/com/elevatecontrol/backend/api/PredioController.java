@@ -12,4 +12,5 @@ public class PredioController {
  @GetMapping public List<PredioDto> list(){return service.list();}
  @GetMapping("/{id}")public PredioDto get(@PathVariable String id){return service.get(id);}
  @PostMapping @ResponseStatus(HttpStatus.CREATED)public PredioDto create(@Valid @RequestBody CriarPredio req){return service.create(req);}
+ @PutMapping("/{id}")public PredioDto update(@PathVariable String id,@Valid @RequestBody AtualizarPredio req){return service.update(id,req);}
 }

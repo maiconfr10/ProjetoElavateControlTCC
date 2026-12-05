@@ -27,6 +27,7 @@ public class ChamadoService {
    if(!Set.of("Corretiva","Preventiva","Emergência").contains(req.tipo()))throw ApiException.bad("Tipo invalido.");
    if(!Set.of("Normal","Alta","Crítica").contains(req.prioridade()))throw ApiException.bad("Prioridade invalida.");
    Predio p=buildings.findById(req.predioId()).orElseThrow(()->ApiException.notFound("Predio"));
+   scope.requireActiveClient(p.getClienteId());
    Elevador e=elevators.findById(req.elevadorId()).orElseThrow(()->ApiException.notFound("Elevador"));
    if(!e.getPredioId().equals(p.getId()))throw ApiException.bad("Elevador nao pertence ao predio.");
    if(scope.cliente(u)&&!Objects.equals(u.getClienteId(),p.getClienteId()))throw ApiException.forbidden();

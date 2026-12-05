@@ -86,3 +86,8 @@ git push
 ```
 
 A `.env` local está ignorada pelo Git. Use `.env.example` para compartilhar as configurações não sensíveis.
+
+
+## Atualização v0.9 — Cadastro completo e gestão de acessos
+
+O frontend e o backend agora permitem cadastrar cliente + prédio + elevadores em uma operação, editar cadastros de edifícios e equipamentos, desativar clientes sem perder o histórico e atualizar/desativar/reativar acessos de usuários. O Flyway V4 acrescenta `clientes.ativo`, com valor padrão TRUE. Ver o arquivo `../TESTES_E_MIGRACAO_V09.md`.

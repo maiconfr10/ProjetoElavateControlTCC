@@ -9,10 +9,16 @@ export type PageKey = 'dashboard' | 'tickets' | 'clients' | 'assets' | 'team' | 
 
 export interface User {
   id: string; nome: string; email: string; perfil: Role;
-  registro?: string; clienteId?: string | null;
-  trocaSenhaObrigatoria?: boolean; configuracaoInicialPendente?: boolean;
+  registro?: string | null; clienteId?: string | null;
+  trocaSenhaObrigatoria?: boolean; configuracaoInicialPendente?: boolean; ativo?:boolean;
 }
-export interface Client {id:string; nome:string; documento:string; contato:string; email:string; telefone:string}
+export interface Client {id:string; nome:string; documento:string; contato:string; email:string; telefone:string; ativo?:boolean}
+/** Cadastro transacional de cliente, primeiro predio e equipamentos. */
+export interface CompleteClientInput {
+  cliente:Omit<Client,'id'|'ativo'>;
+  predio:{nome:string;endereco:string;nomeResponsavel:string};
+  elevadores:Array<{identificacao:string;marca:string;modelo:string}>;
+}
 export interface Building {id:string; clienteId:string; nome:string; endereco:string; nomeResponsavel?:string|null}
 export interface Elevator {id:string; predioId:string; identificacao:string; marca:string; modelo:string; status:ElevatorStatus; pendencia:string}
 export interface Ticket {

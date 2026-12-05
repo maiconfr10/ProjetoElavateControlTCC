@@ -1,6 +1,6 @@
--- ELEVATECONTROL v0.8 | DADOS EXCLUSIVAMENTE FICTICIOS | NAO EXECUTE EM PRODUCAO
--- Compatibilidade: MySQL 8.x e schema Flyway V1 + V2 + V3
--- Executar DEPOIS que Spring Boot aplicar V1, V2 e V3 e criar o admin inicial.
+-- ELEVATECONTROL v0.9 | DADOS EXCLUSIVAMENTE FICTICIOS | NAO EXECUTE EM PRODUCAO
+-- Compatibilidade: MySQL 8.x e schema Flyway V1 + V2 + V3 + V4
+-- Executar DEPOIS que Spring Boot aplicar V1 a V4 e criar o admin inicial.
 -- V3: nome_responsavel identifica o sindico ou responsavel administrativo.
 -- Contas de demonstracao usam senha CONHECIDA: Demo@2026Local!
 -- O hash abaixo e BCrypt, nao texto puro. Exclusivamente ambiente local.
@@ -8,11 +8,11 @@ USE elevatecontrol;
 SET NAMES utf8mb4;
 START TRANSACTION;
 
-INSERT INTO clientes (id, nome, documento, contato, email, telefone) VALUES
-  ('CLI-01', 'Condomínio Aurora', '00.000.000/0001-01', 'Mariana Lopes', 'aurora@example.com', '(21) 90000-0001'),
-  ('CLI-02', 'Grupo Horizonte', '00.000.000/0001-02', 'Pedro Silva', 'horizonte@example.com', '(21) 90000-0002'),
-  ('CLI-03', 'Edifício Atlântico', '00.000.000/0001-03', 'Daniela Costa', 'atlantico@example.com', '(21) 90000-0003'),
-  ('CLI-04', 'Residencial Jardim Norte', '00.000.000/0001-04', 'Carla Souza', 'jardim@example.com', '(21) 90000-0004');
+INSERT INTO clientes (id, nome, documento, contato, email, telefone, ativo) VALUES
+  ('CLI-01', 'Condomínio Aurora', '00.000.000/0001-01', 'Mariana Lopes', 'aurora@example.com', '(21) 90000-0001', TRUE),
+  ('CLI-02', 'Grupo Horizonte', '00.000.000/0001-02', 'Pedro Silva', 'horizonte@example.com', '(21) 90000-0002', TRUE),
+  ('CLI-03', 'Edifício Atlântico', '00.000.000/0001-03', 'Daniela Costa', 'atlantico@example.com', '(21) 90000-0003', TRUE),
+  ('CLI-04', 'Residencial Jardim Norte', '00.000.000/0001-04', 'Carla Souza', 'jardim@example.com', '(21) 90000-0004', TRUE);
 
 INSERT INTO usuarios (id, nome, email, senha_hash, perfil, registro, cliente_id, ativo, troca_senha_obrigatoria, configuracao_inicial_pendente) VALUES
   ('USR-02', 'Rafael Oliveira', 'rafael.demo@example.com', '$2y$12$9ZJag2FDrzlj8erCv1a/mO3XWlHEwhah5X9btEOAudbopZOHsXGz.', 'tecnico', 'TEC-002', NULL, TRUE, FALSE, FALSE),

@@ -18,6 +18,11 @@ public class Cliente {
     @Column(nullable=false, length=40)
     private String telefone;
 
+    @Column(nullable=false)
+    private boolean ativo = true;
+    public boolean getAtivo() {return ativo;}
+    public void setAtivo(boolean value) {ativo=value;}
+
     public Cliente() {}
     public String getId() { return id; }
     public void setId(String value) { this.id=value; }

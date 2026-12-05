@@ -64,7 +64,7 @@ export default function Layout({ page, navigate, children }: {page:PageKey;navig
         <div className="top-right"><span className="top-user-label"><strong>{user.nome}</strong><small>{labelRole[user.perfil]}</small></span><button className="icon-button notification" aria-label="Informações do sistema" onClick={()=>notify(isDemo?'O painel utiliza dados de demonstração.':'Seus dados estão atualizados.')}><Bell size={20}/><span/></button>{!isDemo&&<button className="icon-button" title="Atualizar dados do servidor" aria-label="Atualizar dados" disabled={loading} onClick={()=>void reload().catch(()=>{})}><RefreshCw size={18}/></button>}<button className="avatar avatar-top avatar-editable" onClick={()=>setProfileOpen(true)} title="Editar meu perfil e senha" aria-label="Abrir configurações da minha conta">{initials(user.nome)}</button><button className="icon-button top-logout" title="Sair da conta" aria-label="Sair da conta" onClick={handleLogout} disabled={loggingOut}><LogOut size={18}/></button></div>
       </header>
       <main className="content">{children}</main>
-      <footer className="page-footer"><span>© 2026 ElevateControl · Protótipo acadêmico</span><span>Versão 0.7</span></footer>
+      <footer className="page-footer"><span>© 2026 ElevateControl · Protótipo acadêmico</span><span>Versão 0.9</span></footer>
     </div>
     {profileOpen&&<ProfileDialog onClose={()=>setProfileOpen(false)}/>}
   </div>;
